@@ -11,6 +11,8 @@ import java.lang.reflect.Field;
 
 import sun.misc.Unsafe;
 
+import com.thoughtworks.xstream.converters.ConversionException;
+
 
 /**
  * Instantiates a new object bypassing the constructor using undocumented internal JDK features.
@@ -71,6 +73,11 @@ public class SunLimitedUnsafeReflectionProvider extends PureJavaReflectionProvid
     public Object newInstance(Class type) {
         if (exception != null) {
             throw new ObjectAccessException("Cannot construct " + type.getName(), exception);
+        }
+        if (type == void.class || type == Void.class) {
+            ConversionException ex = new ConversionException("Type void cannot have an instance");
+            ex.add("construction-type", type.getName());
+            throw ex;
         }
         try {
             return unsafe.allocateInstance(type);
